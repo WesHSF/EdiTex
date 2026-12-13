@@ -1,0 +1,35 @@
+% Figura isolada: gera um PDF do tamanho do desenho, pronto para
+% \includegraphics em outro documento.
+\documentclass[border=8pt]{standalone}
+
+\usepackage{iftex}
+\ifPDFTeX
+  \usepackage[T1]{fontenc}
+  \usepackage[utf8]{inputenc}
+  \usepackage{lmodern}
+\else
+  \usepackage{fontspec}
+\fi
+\usepackage{amsmath,amssymb}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,calc,angles,quotes}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.15}
+
+\begin{document}
+\begin{tikzpicture}[>=Stealth]
+  % eixos
+  \draw[->] (-0.5,0) -- (4.5,0) node[below] {$x$};
+  \draw[->] (0,-0.5) -- (0,3.5) node[left] {$y$};
+  % círculo trigonométrico (um quarto)
+  \draw[thick, blue] (3,0) arc[start angle=0, end angle=90, radius=3];
+  \coordinate (O) at (0,0);
+  \coordinate (P) at (40:3);
+  \coordinate (A) at (3,0);
+  \draw[thick] (O) -- (P) node[midway, above left] {$1$};
+  \draw[dashed] (P) -- (P |- O) node[below] {$\cos\theta$};
+  \draw[dashed] (P) -- (P -| O) node[left] {$\sin\theta$};
+  \fill (P) circle (1.5pt);
+  \pic[draw, "$\theta$", angle eccentricity=1.4, angle radius=8mm] {angle = A--O--P};
+\end{tikzpicture}
+\end{document}

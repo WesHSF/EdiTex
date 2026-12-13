@@ -1,0 +1,68 @@
+\documentclass[12pt,oneside,a4paper,brazilian]{abntex2}
+
+% Funciona com pdfLaTeX e com XeLaTeX/LuaLaTeX (menu Compilar > Compilador).
+\usepackage{iftex}
+\ifPDFTeX
+  \usepackage[T1]{fontenc}
+  \usepackage[utf8]{inputenc}
+  \usepackage{lmodern}
+\else
+  \usepackage{fontspec}
+\fi
+\usepackage{indentfirst}
+\usepackage{microtype}
+\usepackage{graphicx}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[alf]{abntex2cite}
+
+\newtheorem{theorem}{Teorema}[chapter]
+\AtBeginDocument{\hypersetup{hidelinks}}
+
+\titulo{Título do trabalho}
+\autor{Wesley Henrique da Silva Farias}
+\local{Belo Horizonte}
+\data{\the\year}
+\instituicao{Universidade Federal de Minas Gerais\par Licenciatura em Matemática}
+\tipotrabalho{Trabalho acadêmico}
+\orientador{Nome do professor}
+\preambulo{Trabalho apresentado à disciplina Nome da Disciplina, do curso de
+Licenciatura em Matemática da Universidade Federal de Minas Gerais.}
+
+\begin{document}
+\frenchspacing
+
+\imprimircapa
+\imprimirfolhaderosto
+
+\begin{resumo}
+Escreva o resumo em um único parágrafo.
+
+\noindent\textbf{Palavras-chave}: primeira. segunda. terceira.
+\end{resumo}
+
+\pdfbookmark[0]{\contentsname}{toc}
+\tableofcontents*
+\cleardoublepage
+
+\textual
+
+\chapter{Introdução}
+Apresente o tema. Exemplo de citação no fim da frase \cite{boyer2012}.
+Citação no texto: segundo \citeonline{boyer2012}, a história ajuda a ensinar.
+
+\chapter{Desenvolvimento}
+\section{Primeira seção}
+Para todo $x \in \mathbb{R}$, vale a identidade
+\begin{equation}
+  \sin^2 x + \cos^2 x = 1.
+  \label{eq:fundamental}
+\end{equation}
+A equação~\eqref{eq:fundamental} é a identidade fundamental.
+
+\chapter{Considerações finais}
+Retome os objetivos e os resultados.
+
+\postextual
+\bibliography{referencias}
+
+\end{document}

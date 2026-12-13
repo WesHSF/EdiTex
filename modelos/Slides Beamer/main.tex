@@ -1,0 +1,61 @@
+\documentclass[aspectratio=169,brazilian]{beamer}
+
+% Funciona com pdfLaTeX e com XeLaTeX/LuaLaTeX (menu Compilar > Compilador).
+\usepackage{iftex}
+\ifPDFTeX
+  \usepackage[T1]{fontenc}
+  \usepackage[utf8]{inputenc}
+  \usepackage{lmodern}
+\else
+  \usepackage{fontspec}
+\fi
+\usepackage[brazilian]{babel}
+\usepackage{amsmath,amssymb}
+\usepackage{tikz}
+
+\usetheme{Madrid}
+\usecolortheme{seahorse}
+\setbeamertemplate{navigation symbols}{}
+
+\title{Título da apresentação}
+\subtitle{Seminário}
+\author{Wesley Henrique da Silva Farias}
+\institute[UFMG]{Universidade Federal de Minas Gerais}
+\date{\today}
+
+\begin{document}
+
+\begin{frame}
+  \titlepage
+\end{frame}
+
+\begin{frame}{Roteiro}
+  \tableofcontents
+\end{frame}
+
+\section{Introdução}
+
+\begin{frame}{Motivação}
+  \begin{itemize}[<+->]
+    \item Primeiro ponto
+    \item Segundo ponto
+    \item Terceiro ponto
+  \end{itemize}
+\end{frame}
+
+\section{Resultado}
+
+\begin{frame}{Teorema de Pitágoras}
+  \begin{theorem}
+    Em um triângulo retângulo, $a^2 = b^2 + c^2$.
+  \end{theorem}
+  \begin{center}
+    \begin{tikzpicture}[scale=0.7]
+      \draw[thick] (0,0) -- (4,0) node[midway,below] {$b$}
+        -- (4,3) node[midway,right] {$c$} -- (0,0) node[midway,above left] {$a$};
+      \draw (3.7,0) |- (4,0.3);
+    \end{tikzpicture}
+  \end{center}
+\end{frame}
+
+\end{document}

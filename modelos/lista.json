@@ -1,0 +1,45 @@
+[
+ {
+  "nome": "Em branco",
+  "arquivos": [
+   "main.tex"
+  ]
+ },
+ {
+  "nome": "Figura TikZ",
+  "arquivos": [
+   "main.tex"
+  ]
+ },
+ {
+  "nome": "Lista de exercicios",
+  "arquivos": [
+   "main.tex"
+  ]
+ },
+ {
+  "nome": "Notas de aula",
+  "arquivos": [
+   "main.tex"
+  ]
+ },
+ {
+  "nome": "Prova",
+  "arquivos": [
+   "main.tex"
+  ]
+ },
+ {
+  "nome": "Slides Beamer",
+  "arquivos": [
+   "main.tex"
+  ]
+ },
+ {
+  "nome": "Trabalho ABNT",
+  "arquivos": [
+   "main.tex",
+   "referencias.bib"
+  ]
+ }
+]

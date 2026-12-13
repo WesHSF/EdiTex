@@ -1,0 +1,50 @@
+\documentclass[11pt,a4paper]{article}
+
+% Funciona com pdfLaTeX e com XeLaTeX/LuaLaTeX (menu Compilar > Compilador).
+\usepackage{iftex}
+\ifPDFTeX
+  \usepackage[T1]{fontenc}
+  \usepackage[utf8]{inputenc}
+  \usepackage{lmodern}
+\else
+  \usepackage{fontspec}
+\fi
+\usepackage[brazilian]{babel}
+\usepackage[margin=2cm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{enumitem}
+
+% Gabarito: troque \gabaritofalse por \gabaritotrue
+\newif\ifgabarito
+\gabaritofalse
+
+\newcounter{questao}
+\newcommand{\questao}[1]{\par\bigskip\stepcounter{questao}%
+  \noindent\textbf{Questão \thequestao} (#1 pontos). }
+\newcommand{\resposta}[2][3cm]{\par\smallskip
+  \ifgabarito\noindent\textit{Resposta: #2}\else\vspace{#1}\fi}
+
+\begin{document}
+\pagestyle{plain}
+
+\noindent\fbox{\begin{minipage}{\dimexpr\linewidth-2\fboxsep-2\fboxrule}
+  \textbf{Escola:} \rule{0.7\linewidth}{0.4pt}\\[6pt]
+  \textbf{Aluno(a):} \rule{0.55\linewidth}{0.4pt} \quad \textbf{Turma:} \rule{1.8cm}{0.4pt}\\[6pt]
+  \textbf{Professor(a):} \rule{0.4\linewidth}{0.4pt} \quad \textbf{Data:} \_\_\_/\_\_\_/\_\_\_\_\_
+\end{minipage}}
+
+\begin{center}\Large\bfseries Avaliação de Matemática\end{center}
+
+\questao{3,0} Determine as raízes de $f(x) = x^2 - 4x + 3$.
+\resposta{$x = 1$ e $x = 3$.}
+
+\questao{3,0} Assinale o valor de $\log_2 32$.
+\begin{enumerate}[label=(\alph*)]
+  \item 4 \item 5 \item 6 \item 16
+\end{enumerate}
+\resposta[0.5cm]{alternativa (b).}
+
+\questao{4,0} Um triângulo retângulo tem catetos 6 e 8. Calcule a hipotenusa.
+\resposta[4cm]{$\sqrt{36+64} = 10$.}
+
+\end{document}

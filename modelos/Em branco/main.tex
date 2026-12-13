@@ -1,0 +1,21 @@
+\documentclass[11pt,a4paper]{article}
+
+% Funciona com pdfLaTeX e com XeLaTeX/LuaLaTeX (menu Compilar > Compilador).
+\usepackage{iftex}
+\ifPDFTeX
+  \usepackage[T1]{fontenc}
+  \usepackage[utf8]{inputenc}
+  \usepackage{lmodern}
+\else
+  \usepackage{fontspec}
+\fi
+\usepackage[brazilian]{babel}
+\usepackage{amsmath,amssymb,amsthm}
+
+\newtheorem{theorem}{Teorema}
+
+\begin{document}
+
+Comece aqui.
+
+\end{document}

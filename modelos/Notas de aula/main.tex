@@ -1,0 +1,84 @@
+\documentclass[11pt,a4paper]{article}
+
+% Funciona com pdfLaTeX e com XeLaTeX/LuaLaTeX (menu Compilar > Compilador).
+\usepackage{iftex}
+\ifPDFTeX
+  \usepackage[T1]{fontenc}
+  \usepackage[utf8]{inputenc}
+  \usepackage{lmodern}
+\else
+  \usepackage{fontspec}
+\fi
+\usepackage[brazilian]{babel}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.15}
+\usepackage[hidelinks]{hyperref}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Teorema}[section]
+\newtheorem{proposicao}[theorem]{Proposição}
+\theoremstyle{definition}
+\newtheorem{definicao}[theorem]{Definição}
+\newtheorem{exemplo}[theorem]{Exemplo}
+
+% Estilo dos teoremas: troque "padrao" por "caixas" (caixas coloridas)
+% ou por "barra" (uma barra colorida à esquerda).
+\def\estiloteoremas{padrao}
+
+\def\estilocaixas{caixas}\def\estilobarra{barra}
+\ifx\estiloteoremas\estilocaixas
+  \usepackage[most]{tcolorbox}
+  \tcbset{caixa/.style={enhanced, breakable, boxrule=0.6pt, arc=2pt, left=6pt, right=6pt, top=4pt, bottom=4pt}}
+  \tcolorboxenvironment{theorem}{caixa, colback=blue!4, colframe=blue!50!black}
+  \tcolorboxenvironment{proposicao}{caixa, colback=blue!4, colframe=blue!50!black}
+  \tcolorboxenvironment{definicao}{caixa, colback=green!5, colframe=green!35!black}
+  \tcolorboxenvironment{exemplo}{caixa, colback=orange!5, colframe=orange!60!black}
+\fi
+\ifx\estiloteoremas\estilobarra
+  \usepackage[most]{tcolorbox}
+  \tcbset{barra/.style={enhanced, breakable, blanker, left=8pt, top=2pt, bottom=2pt}}
+  \tcolorboxenvironment{theorem}{barra, borderline west={2pt}{0pt}{blue!55!black}}
+  \tcolorboxenvironment{proposicao}{barra, borderline west={2pt}{0pt}{blue!55!black}}
+  \tcolorboxenvironment{definicao}{barra, borderline west={2pt}{0pt}{green!40!black}}
+  \tcolorboxenvironment{exemplo}{barra, borderline west={2pt}{0pt}{orange!70!black}}
+\fi
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\N}{\mathbb{N}}
+
+\title{Notas de aula}
+\author{Wesley Henrique da Silva Farias}
+\date{\today}
+
+\begin{document}
+\maketitle
+\tableofcontents
+
+\section{Funções contínuas}
+
+\begin{definicao}
+Uma função $f\colon \R \to \R$ é \emph{contínua} em $a$ se
+$\displaystyle\lim_{x \to a} f(x) = f(a)$.
+\end{definicao}
+
+\begin{theorem}[Valor intermediário]
+Se $f$ é contínua em $[a,b]$ e $d$ está entre $f(a)$ e $f(b)$, então existe
+$c \in [a,b]$ tal que $f(c) = d$.
+\end{theorem}
+
+\begin{exemplo}
+A função $f(x) = x^3 - x - 1$ tem uma raiz em $[1,2]$, pois $f(1) < 0 < f(2)$.
+\end{exemplo}
+
+\begin{center}
+\begin{tikzpicture}
+  \begin{axis}[axis lines=middle, xlabel=$x$, ylabel=$y$, domain=0:2,
+               samples=100, width=9cm, height=6cm]
+    \addplot[thick, blue] {x^3 - x - 1};
+  \end{axis}
+\end{tikzpicture}
+\end{center}
+
+\end{document}

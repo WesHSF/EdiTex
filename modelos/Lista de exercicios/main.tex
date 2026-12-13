@@ -1,0 +1,48 @@
+\documentclass[11pt,a4paper]{article}
+
+% Funciona com pdfLaTeX e com XeLaTeX/LuaLaTeX (menu Compilar > Compilador).
+\usepackage{iftex}
+\ifPDFTeX
+  \usepackage[T1]{fontenc}
+  \usepackage[utf8]{inputenc}
+  \usepackage{lmodern}
+\else
+  \usepackage{fontspec}
+\fi
+\usepackage[brazilian]{babel}
+\usepackage[margin=2cm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{enumitem}
+\usepackage{comment}
+
+% Para ocultar as soluções, troque \includecomment por \excludecomment.
+\includecomment{solucao}
+
+\newcounter{exercicio}
+\newcommand{\exercicio}{\par\medskip\stepcounter{exercicio}\noindent\textbf{Exercício \theexercicio.} }
+
+\begin{document}
+
+\begin{center}
+  {\Large\bfseries Lista de Exercícios 1}\\[2pt]
+  Disciplina --- Professor(a): \rule{5cm}{0.4pt}
+\end{center}
+\hrule
+
+\exercicio Resolva a equação $x^2 - 5x + 6 = 0$.
+
+\begin{solucao}
+\noindent\textbf{Solução.} Fatorando, $(x-2)(x-3)=0$, logo $x=2$ ou $x=3$.
+\end{solucao}
+
+\exercicio Calcule os limites:
+\begin{enumerate}[label=\alph*)]
+  \item $\displaystyle\lim_{x \to 0} \frac{\sin x}{x}$
+  \item $\displaystyle\lim_{n \to \infty} \left(1 + \frac{1}{n}\right)^{n}$
+\end{enumerate}
+
+\begin{solucao}
+\noindent\textbf{Solução.} a) $1$ \quad b) $e$
+\end{solucao}
+
+\end{document}

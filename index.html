@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Editor LaTeX</title>
+<meta name="description" content="Editor LaTeX que compila no próprio navegador: pdfLaTeX, XeLaTeX, LuaLaTeX, BibTeX e TikZ, sem instalar nada.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232348C9'/%3E%3Ctext x='16' y='23' font-family='Georgia,serif' font-size='20' font-style='italic' text-anchor='middle' fill='white'%3E%E2%88%82%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="app/vendor/codemirror.css">
+<link rel="stylesheet" href="app/vendor/show-hint.css">
+<link rel="stylesheet" href="app/vendor/dialog.css">
+<link rel="stylesheet" href="app/vendor/foldgutter.css">
+<link rel="stylesheet" href="app/vendor/lint.css">
+<link rel="stylesheet" href="app/vendor/merge.css">
+<link rel="stylesheet" href="app/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="app/estilo.css">
+</head>
+<body>
+<header id="topo">
+  <div id="marca" title="Editor LaTeX"><span>∂</span></div>
+  <nav id="menus" aria-label="Menu principal"></nav>
+  <button id="btnProjeto" class="seletor-projeto" title="Trocar de projeto (Ctrl+O)">
+    <span id="nomeProjeto">Nenhum projeto</span><svg viewBox="0 0 10 6" aria-hidden="true"><path d="M1 1l4 4 4-4"/></svg>
+  </button>
+  <div class="espaco"></div>
+  <div id="grupoCompilar">
+    <button id="btnCompilar" class="primario" title="Compilar (Ctrl+Enter)">
+      <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2.5v11l9-5.5z"/></svg><span>Compilar</span>
+    </button>
+    <button id="btnCompilarMais" class="primario" title="Opções de compilação" aria-label="Opções de compilação">
+      <svg viewBox="0 0 10 6" aria-hidden="true"><path d="M1 1l4 4 4-4"/></svg>
+    </button>
+  </div>
+  <button id="btnParar" class="perigo" title="Parar a compilação" hidden>Parar</button>
+  <button id="btnConfig" class="icone" title="Configurações" aria-label="Configurações">
+    <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 7a3 3 0 100 6 3 3 0 000-6zm7.4 4.3l1.6 1.2-1.7 3-1.9-.7a6.6 6.6 0 01-1.6.9l-.3 2h-3.4l-.3-2a6.6 6.6 0 01-1.6-.9l-1.9.7-1.7-3 1.6-1.2a6.7 6.7 0 010-2.6L1 7.5l1.7-3 1.9.7a6.6 6.6 0 011.6-.9l.3-2h3.4l.3 2c.6.2 1.1.5 1.6.9l1.9-.7 1.7 3-1.6 1.2a6.7 6.7 0 010 2.6z"/></svg>
+  </button>
+</header>
+
+<div id="alerta" hidden></div>
+
+<div id="corpo">
+  <nav id="atividades" aria-label="Painéis">
+    <button data-painel="arquivos" title="Arquivos e estrutura (Ctrl+Shift+E)" aria-label="Arquivos">
+      <svg viewBox="0 0 24 24"><path d="M4 4h6l2 2h8v13H4z"/></svg></button>
+    <button data-painel="busca" title="Buscar no projeto (Ctrl+Shift+F)" aria-label="Buscar no projeto">
+      <svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5 5"/></svg></button>
+    <button data-painel="simbolos" title="Símbolos matemáticos" aria-label="Símbolos">
+      <svg viewBox="0 0 24 24"><path d="M17 5H7l6 7-6 7h10"/></svg></button>
+    <button data-painel="referencias" title="Referências bibliográficas" aria-label="Referências">
+      <svg viewBox="0 0 24 24"><path d="M5 4h4v16H5zM11 4h4v16h-4zM16.5 5.5l3.6-1 3.4 14.5-3.6 1z" transform="scale(.92) translate(.5 1)"/></svg></button>
+    <button data-painel="historico" title="Histórico de versões" aria-label="Histórico">
+      <svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 108-8 8 8 0 00-6.3 3"/><path d="M4 4v4h4M12 8v4l3 2"/></svg></button>
+  </nav>
+
+  <aside id="lateral">
+    <section class="painel" id="painel-arquivos">
+      <div class="painel-topo">
+        <h2>Arquivos</h2>
+        <div class="acoes-painel">
+          <button class="icone" data-cmd="novoArquivo" title="Novo arquivo" aria-label="Novo arquivo">
+            <svg viewBox="0 0 20 20"><path d="M5 2h7l4 4v12H5zM12 2v4h4M10.5 9v6M7.5 12h6"/></svg></button>
+          <button class="icone" data-cmd="novaPasta" title="Nova pasta" aria-label="Nova pasta">
+            <svg viewBox="0 0 20 20"><path d="M2 4h6l2 2h8v11H2zM10 9v5M7.5 11.5h5"/></svg></button>
+          <button class="icone" data-cmd="enviar" title="Enviar arquivos (imagens, .bib, .tex…)" aria-label="Enviar arquivos">
+            <svg viewBox="0 0 20 20"><path d="M10 14V3M6 7l4-4 4 4M3 13v4h14v-4"/></svg></button>
+        </div>
+      </div>
+      <ul id="arvore" class="arvore" role="tree"></ul>
+      <div class="painel-topo divisao"><h2>Estrutura</h2></div>
+      <ul id="estrutura" class="lista-estrutura"></ul>
+    </section>
+
+    <section class="painel" id="painel-busca" hidden>
+      <div class="painel-topo"><h2>Buscar no projeto</h2></div>
+      <div class="campo-busca">
+        <input id="buscaTermo" type="search" placeholder="Texto a procurar" autocomplete="off">
+        <label><input type="checkbox" id="buscaMaiusculas"> Diferenciar maiúsculas</label>
+        <label><input type="checkbox" id="buscaRegex"> Expressão regular</label>
+      </div>
+      <div class="campo-busca substituir">
+        <input id="substTermo" type="text" placeholder="Substituir por" autocomplete="off" aria-label="Substituir por">
+        <button id="btnSubstituirTudo" disabled>Substituir tudo</button>
+      </div>
+      <p id="buscaResumo" class="dica"></p>
+      <ul id="buscaResultados" class="resultados"></ul>
+    </section>
+
+    <section class="painel" id="painel-simbolos" hidden>
+      <div class="painel-topo"><h2>Símbolos</h2></div>
+      <div class="campo-busca"><input id="simboloFiltro" type="search" placeholder="Filtrar: seta, integral, alfa…" autocomplete="off"></div>
+      <div id="simbolos"></div>
+    </section>
+
+    <section class="painel" id="painel-referencias" hidden>
+      <div class="painel-topo">
+        <h2>Referências</h2>
+        <div class="acoes-painel">
+          <button data-cmd="doi" title="Buscar referência pelo DOI e adicionar ao .bib">+ DOI</button>
+        </div>
+      </div>
+      <div class="campo-busca"><input id="refFiltro" type="search" placeholder="Filtrar por autor, título ou chave" autocomplete="off"></div>
+      <ul id="refLista" class="resultados"></ul>
+      <p class="dica">Clique para inserir <code>\cite{…}</code> no cursor.</p>
+    </section>
+
+    <section class="painel" id="painel-historico" hidden>
+      <div class="painel-topo"><h2>Histórico</h2></div>
+      <p class="dica" id="histArquivo"></p>
+      <ul id="histLista" class="resultados"></ul>
+      <p class="dica">Uma versão é guardada a cada compilação bem-sucedida e, enquanto você escreve, a cada 5 minutos.</p>
+    </section>
+  </aside>
+
+  <div class="divisor" id="divisorLateral" role="separator" aria-orientation="vertical" title="Arraste para redimensionar"></div>
+
+  <main id="centro">
+    <div id="abas" role="tablist"></div>
+    <div id="barra" role="toolbar" aria-label="Inserir"></div>
+    <div id="areaEditor"><textarea id="codigo"></textarea></div>
+    <div id="areaImagem" hidden><img id="imagem" alt=""></div>
+    <div id="areaDiff" hidden>
+      <div class="diff-topo">
+        <span id="diffTitulo"></span>
+        <span class="espaco"></span>
+        <button id="diffRotular">Dar nome a esta versão</button>
+        <button id="diffRestaurar" class="primario">Restaurar esta versão</button>
+        <button id="diffFechar">Fechar comparação</button>
+      </div>
+      <div class="diff-legenda"><span>Versão salva</span><span>Agora</span></div>
+      <div id="diffVista"></div>
+    </div>
+    <div id="vazio" class="vazio-centro" hidden>
+      <p>Abra um arquivo na barra lateral, ou crie um projeto.</p>
+      <button data-cmd="novoProjeto" class="primario">Novo projeto</button>
+    </div>
+  </main>
+
+  <div class="divisor" id="divisorPdf" role="separator" aria-orientation="vertical">
+    <button id="syncParaPdf" title="Mostrar no PDF o trecho do cursor (Ctrl+Alt+J)" aria-label="Ir para o PDF">
+      <svg viewBox="0 0 10 10"><path d="M3 1l4 4-4 4"/></svg></button>
+    <button id="syncParaCodigo" title="Ir para o código do trecho visível no PDF (ou dê duplo clique no PDF)" aria-label="Ir para o código">
+      <svg viewBox="0 0 10 10"><path d="M7 1L3 5l4 4"/></svg></button>
+  </div>
+
+  <section id="saida">
+    <div id="saidaAbas" role="tablist">
+      <button data-aba="pdf" class="ativa">PDF</button>
+      <button data-aba="problemas">Problemas <span id="contagem" class="contador" hidden></span></button>
+      <button data-aba="log">Log</button>
+      <button data-aba="tikz">Prévia TikZ</button>
+    </div>
+    <div id="pdfBarra">
+      <button class="icone" id="pdfMenos" title="Diminuir zoom" aria-label="Diminuir zoom">−</button>
+      <select id="pdfZoom" title="Zoom">
+        <option value="largura">Ajustar à largura</option><option value="pagina">Página inteira</option>
+        <option value="0.5">50%</option><option value="0.75">75%</option><option value="1">100%</option>
+        <option value="1.25">125%</option><option value="1.5">150%</option><option value="2">200%</option>
+        <option value="custom" hidden></option>
+      </select>
+      <button class="icone" id="pdfMais" title="Aumentar zoom" aria-label="Aumentar zoom">+</button>
+      <span id="pdfPagina" class="dica"></span>
+      <span class="espaco"></span>
+      <button id="pdfWord" title="Exportar para Word (.docx)">Word</button>
+      <button id="pdfOverleaf" title="Abrir este projeto no Overleaf">Overleaf</button>
+      <button id="pdfBaixar" title="Baixar PDF">Baixar</button>
+    </div>
+    <div class="aba-saida" id="aba-pdf">
+      <div id="pdf" tabindex="0" aria-label="PDF compilado"></div>
+      <div id="semPdf" class="vazio-centro"><p>O PDF aparece aqui depois de compilar.</p>
+        <p class="dica">Ctrl+Enter compila. Dê duplo clique no PDF para ir ao trecho no código.</p></div>
+    </div>
+    <div class="aba-saida" id="aba-problemas" hidden>
+      <div class="filtros">
+        <label><input type="checkbox" id="verErros" checked> Erros</label>
+        <label><input type="checkbox" id="verAvisos" checked> Avisos</label>
+        <label><input type="checkbox" id="verCaixas"> Diagramação</label>
+      </div>
+      <ul id="problemas"></ul>
+    </div>
+    <div class="aba-saida" id="aba-log" hidden><pre id="log"></pre></div>
+    <div class="aba-saida" id="aba-tikz" hidden>
+      <div class="tikz-topo">
+        <button id="tikzAtualizar" class="primario">Atualizar prévia</button>
+        <label><input type="checkbox" id="tikzAuto" checked> Atualizar ao digitar</label>
+      </div>
+      <p id="tikzInfo" class="dica">Coloque o cursor dentro de um <code>tikzpicture</code> e clique em Atualizar prévia (Ctrl+Alt+T). A figura é compilada sozinha, com o preâmbulo do seu documento, sem recompilar o resto.</p>
+      <div id="tikzPdf"></div>
+    </div>
+  </section>
+</div>
+
+<footer id="status">
+  <span id="estado" role="status" aria-live="polite">Pronto</span>
+  <span class="espaco"></span>
+  <button id="stProblemas" class="st" hidden></button>
+  <button id="stPalavras" class="st" title="Contar palavras do projeto"></button>
+  <span id="stPosicao" class="st"></span>
+  <button id="stMotor" class="st" title="Trocar o compilador"></button>
+  <button id="stAuto" class="st" title="Compilação automática"></button>
+</footer>
+
+<div id="menuFlutuante" class="menu" role="menu" hidden></div>
+<div id="dica" class="dica-flutuante" hidden></div>
+<div id="previaMat" class="previa-mat" hidden></div>
+
+<dialog id="dlgPaleta" class="paleta">
+  <input id="paletaBusca" autocomplete="off" aria-label="Buscar comando">
+  <ul id="paletaLista"></ul>
+</dialog>
+
+<dialog id="dlgForm">
+  <form method="dialog" id="formDlg">
+    <h3 id="formTitulo"></h3>
+    <div id="formCampos"></div>
+    <menu>
+      <button value="cancelar" formnovalidate id="formCancelar">Cancelar</button>
+      <button value="ok" class="primario" id="formOk">OK</button>
+    </menu>
+  </form>
+</dialog>
+
+<dialog id="dlgProjetos" class="largo">
+  <div class="dlg-topo"><h3>Projetos</h3><span class="espaco"></span><button data-cmd="novoProjeto" class="primario">Novo projeto</button></div>
+  <ul id="listaProjetos"></ul>
+  <menu><button id="fecharProjetos">Fechar</button></menu>
+</dialog>
+
+<dialog id="dlgConfig" class="largo">
+  <h3>Configurações</h3>
+  <div class="config-grade">
+    <fieldset>
+      <legend>Compilação deste projeto</legend>
+      <label>Arquivo principal <select id="cfgPrincipal"></select></label>
+      <label>Compilador <select id="cfgMotor"></select></label>
+      <label>Bibliografia <select id="cfgBib">
+        <option value="auto">Automática</option><option value="bibtex">BibTeX</option>
+        <option value="biber">Biber (biblatex)</option><option value="nenhuma">Não processar</option></select></label>
+      <label class="linha"><input type="checkbox" id="cfgParar"> Parar no primeiro erro</label>
+      <label>Compilação automática <select id="cfgAuto">
+        <option value="manual">Desligada</option><option value="salvar">Ao salvar (Ctrl+S)</option>
+        <option value="digitar">Enquanto digito</option></select></label>
+    </fieldset>
+    <fieldset>
+      <legend>Editor</legend>
+      <label>Tamanho da letra <input type="number" id="cfgFonte" min="10" max="28" step="1"></label>
+      <label class="linha"><input type="checkbox" id="cfgQuebra"> Quebrar linhas longas</label>
+      <label class="linha"><input type="checkbox" id="cfgSugestoes"> Sugerir comandos enquanto digito</label>
+      <label class="linha"><input type="checkbox" id="cfgFechar"> Fechar chaves e cifrões automaticamente</label>
+      <label class="linha"><input type="checkbox" id="cfgDiagnostico"> Apontar chaves e ambientes sem par</label>
+      <label class="linha"><input type="checkbox" id="cfgPrevia"> Mostrar a fórmula sob o cursor</label>
+      <label class="linha"><input type="checkbox" id="cfgAtalhos"> Atalhos de digitação (ff vira \frac)</label>
+      <button type="button" id="cfgEditarAtalhos" class="botao-link">Editar atalhos de digitação…</button>
+      <label class="linha"><input type="checkbox" id="cfgOrtografia"> Verificar ortografia (dicionário do navegador)</label>
+    </fieldset>
+    <fieldset>
+      <legend>Aparência</legend>
+      <label>Tema <select id="cfgTema"><option value="claro">Papel quadriculado (claro)</option>
+        <option value="escuro">Quadro-negro (escuro)</option><option value="sistema">Igual ao sistema</option></select></label>
+      <label class="linha"><input type="checkbox" id="cfgPdfEscuro"> PDF com fundo escuro no tema escuro</label>
+    </fieldset>
+    <fieldset class="inteira">
+      <legend>Pasta dos projetos</legend>
+      <p class="ajuda" id="cfgPastaAtual"></p>
+      <div class="linha-pasta">
+        <input id="cfgPasta" type="text" autocomplete="off" aria-label="Nova pasta dos projetos" placeholder="C:\Users\voce\OneDrive\Editor LaTeX">
+        <button type="button" id="cfgEscolherPasta">Escolher…</button>
+      </div>
+      <div id="cfgSugestoes" class="sugestoes"></div>
+      <label class="linha"><input type="checkbox" id="cfgCopiar" checked> Copiar os projetos atuais para a nova pasta</label>
+      <div class="linha-pasta">
+        <button type="button" id="cfgUsarPasta" class="primario">Usar esta pasta</button>
+        <button type="button" id="cfgPastaPadrao">Voltar para a pasta do programa</button>
+      </div>
+    </fieldset>
+  </div>
+  <menu><button id="fecharConfig" class="primario">Fechar</button></menu>
+</dialog>
+
+<dialog id="dlgAtalhos" class="largo">
+  <h3>Atalhos de teclado</h3>
+  <table id="tabelaAtalhos"></table>
+  <menu><button onclick="this.closest('dialog').close()" class="primario">Fechar</button></menu>
+</dialog>
+
+<dialog id="dlgAtalhosDigitacao" class="largo">
+  <h3>Atalhos de digitação</h3>
+  <p class="ajuda">Uma linha por atalho: <b>modo</b>, <b>gatilho</b> e <b>o que ele vira</b>, separados por espaço.
+    Modo <code>f</code> funciona só dentro de fórmulas, <code>t</code> só fora delas e <code>s</code> sempre.
+    O <code>•</code> marca onde o cursor fica; a tecla Tab pula para o próximo <code>•</code> e, no fim, sai do atalho.
+    Gatilhos de letras só valem no começo de uma palavra. Linhas com <code>#</code> são comentários.</p>
+  <textarea id="atalhosTexto" rows="16" spellcheck="false" aria-label="Lista de atalhos"></textarea>
+  <p class="ajuda erro" id="atalhosErro" hidden></p>
+  <menu>
+    <button id="atalhosPadrao" type="button">Restaurar a lista original</button>
+    <span class="espaco"></span>
+    <button id="atalhosCancelar" type="button">Cancelar</button>
+    <button id="atalhosSalvar" type="button" class="primario">Salvar atalhos</button>
+  </menu>
+</dialog>
+
+<dialog id="dlgQuadro" class="quadro">
+  <div class="quadro-barra">
+    <div class="grupo" role="radiogroup" aria-label="Ferramenta">
+      <button type="button" data-ferramenta="caneta" class="ativo" title="Caneta (P)">Caneta</button>
+      <button type="button" data-ferramenta="borracha" title="Borracha: apaga o traço inteiro (E)">Borracha</button>
+    </div>
+    <div class="grupo" aria-label="Cor">
+      <button type="button" class="cor ativo" data-cor="#1b1f24" title="Preto" aria-label="Preto"></button>
+      <button type="button" class="cor" data-cor="#2348c9" title="Azul" aria-label="Azul"></button>
+      <button type="button" class="cor" data-cor="#c0392b" title="Vermelho" aria-label="Vermelho"></button>
+      <button type="button" class="cor" data-cor="#1f7a4d" title="Verde" aria-label="Verde"></button>
+    </div>
+    <div class="grupo" aria-label="Espessura">
+      <button type="button" data-espessura="1.6" title="Fina">Fina</button>
+      <button type="button" data-espessura="2.8" class="ativo" title="Média">Média</button>
+      <button type="button" data-espessura="5" title="Grossa">Grossa</button>
+    </div>
+    <label>Fundo <select id="quadroFundo">
+      <option value="branco">Em branco</option><option value="pautado">Pautado</option>
+      <option value="quadriculado">Quadriculado</option><option value="pontilhado">Pontilhado</option></select></label>
+    <label class="linha" title="Ignora o toque e o mouse, para a palma da mão não riscar"><input type="checkbox" id="quadroSoCaneta"> Só a caneta</label>
+    <span class="espaco"></span>
+    <button type="button" id="quadroDesfazer" title="Desfazer (Ctrl+Z)">Desfazer</button>
+    <button type="button" id="quadroRefazer" title="Refazer (Ctrl+Y)">Refazer</button>
+    <button type="button" id="quadroLimpar">Limpar</button>
+  </div>
+  <div class="quadro-area"><canvas id="quadroCanvas"></canvas></div>
+  <div class="quadro-rodape">
+    <label class="linha"><input type="checkbox" id="quadroComFundo"> Incluir as linhas do fundo na imagem</label>
+    <span class="dica" id="quadroDica">Desenhe com o mouse, a caneta ou o dedo. A imagem é recortada em volta do desenho.</span>
+    <button type="button" id="quadroCancelar">Cancelar</button>
+    <button type="button" id="quadroConverter" title="Reconhecer a fórmula escrita e transformar em LaTeX (Ctrl+Enter)">Converter em LaTeX</button>
+    <button type="button" id="quadroInserir" class="primario">Inserir como imagem</button>
+  </div>
+</dialog>
+
+<dialog id="dlgRecon" class="largo">
+  <h3>Reconhecimento de escrita à mão</h3>
+  <div id="reconExplica">
+    <p>Para transformar fórmulas escritas à mão em LaTeX, o editor usa o TexTeller, um modelo gratuito que roda no seu computador, sem internet e sem limite de uso.</p>
+    <p class="ajuda">A instalação baixa cerca de 2 GB uma única vez (PyTorch e o modelo) e pode levar de 10 a 30 minutos, conforme a internet. Você pode continuar usando o editor enquanto ela acontece. Funciona melhor com uma fórmula por vez, escrita com letra legível.</p>
+  </div>
+  <div id="reconProgresso" hidden>
+    <p><b id="reconEtapa"></b></p>
+    <div class="barra-progresso" role="progressbar" aria-labelledby="reconEtapa"><div id="reconBarra"></div></div>
+    <p class="ajuda mono" id="reconDetalhe"></p>
+  </div>
+  <p class="ajuda erro" id="reconErro" hidden></p>
+  <p class="ajuda" id="reconInstalado" hidden></p>
+  <menu>
+    <button type="button" id="reconRemover" hidden>Remover o reconhecedor</button>
+    <span class="espaco"></span>
+    <button type="button" id="reconFechar">Fechar</button>
+    <button type="button" id="reconInstalar" class="primario">Instalar o reconhecedor</button>
+  </menu>
+</dialog>
+
+<dialog id="dlgReconhecido" class="largo">
+  <h3>Fórmula reconhecida</h3>
+  <div id="reconPrevia" class="recon-previa" aria-live="polite"></div>
+  <label>LaTeX reconhecido (corrija se precisar)
+    <textarea id="reconLatex" rows="3" spellcheck="false"></textarea></label>
+  <label>Inserir como <select id="reconComo">
+    <option value="auto">Automático (no texto ou em destaque, conforme o lugar)</option>
+    <option value="inline">Fórmula no texto ($ … $)</option>
+    <option value="display">Fórmula em destaque (\[ … \])</option>
+    <option value="equation">Equação numerada</option>
+    <option value="cru">Só o código, sem delimitadores</option></select></label>
+  <menu>
+    <button type="button" id="reconVoltar">Voltar ao desenho</button>
+    <span class="espaco"></span>
+    <button type="button" id="reconCopiar">Copiar</button>
+    <button type="button" id="reconInserir" class="primario">Inserir no documento</button>
+  </menu>
+</dialog>
+
+<input type="file" id="envioFormula" accept="image/png,image/jpeg" hidden>
+<input type="file" id="envio" multiple hidden>
+
+<script src="app/vendor/codemirror.js"></script>
+<script src="app/vendor/stex.js"></script>
+<script src="app/vendor/show-hint.js"></script>
+<script src="app/vendor/closebrackets.js"></script>
+<script src="app/vendor/matchbrackets.js"></script>
+<script src="app/vendor/dialog.js"></script>
+<script src="app/vendor/searchcursor.js"></script>
+<script src="app/vendor/search.js"></script>
+<script src="app/vendor/jump-to-line.js"></script>
+<script src="app/vendor/match-highlighter.js"></script>
+<script src="app/vendor/comment.js"></script>
+<script src="app/vendor/foldcode.js"></script>
+<script src="app/vendor/foldgutter.js"></script>
+<script src="app/vendor/lint.js"></script>
+<script src="app/vendor/active-line.js"></script>
+<script src="app/vendor/sublime.js"></script>
+<script src="app/vendor/diff_match_patch.js"></script>
+<script src="app/vendor/merge.js"></script>
+<script src="app/vendor/pdfjs/pdf.min.js"></script>
+<script src="app/vendor/katex/katex.min.js"></script>
+<script src="app/dados.js"></script>
+<script src="app/visualizador.js"></script>
+<script src="lib/jszip.min.js"></script>
+<script src="app/navegador.js"></script>
+<script src="app/editor.js"></script>
+<script src="app/extras.js"></script>
+<script src="app/web.js"></script>
+</body>
+</html>
